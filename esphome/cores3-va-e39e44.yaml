@@ -11,18 +11,18 @@ substitutions:
   # set -- so a rebuild needs no files in the ESPHome config directory and the
   # HAOS VM never has to be touched. For an offline build, drop the PNGs in
   # <esphome config dir>/images/ and change these back to images/<name>.png.
-  loading_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/ctrlable_loading.png
-  idle_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/ctrlable_idle.png
-  listening_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/ctrlable_listening.png
-  thinking_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/ctrlable_thinking.png
-  replying_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/ctrlable_replying.png
-  error_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/ctrlable_alert.png
-  error_no_wifi_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/ctrlable_no_wifi.png
-  error_no_ha_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/ctrlable_no_ha_file.png
-  mute_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/ctrlable_mute.png
+  loading_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/ctrlable_loading.png
+  idle_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/ctrlable_idle.png
+  listening_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/ctrlable_listening.png
+  thinking_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/ctrlable_thinking.png
+  replying_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/ctrlable_replying.png
+  error_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/ctrlable_alert.png
+  error_no_wifi_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/ctrlable_no_wifi.png
+  error_no_ha_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/ctrlable_no_ha_file.png
+  mute_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/ctrlable_mute.png
   # Shown for the instant between the wake word and the mic opening, so the
   # face reacts before it starts listening instead of after.
-  awake_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/ctrlable_awake.png
+  awake_illustration_file: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/ctrlable_awake.png
 
   # Fonts
   mdi_webfont_file: https://raw.githubusercontent.com/Templarian/MaterialDesign-Webfont/master/fonts/materialdesignicons-webfont.ttf
@@ -781,7 +781,7 @@ micro_wake_word:
     # model on every frame, so the list is a CPU budget and not just flash; this
     # keeps the count flat. To get okay_nabu back, restore the ${okay_nabu_model_file}
     # line -- the substitution is still defined.
-    - model: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/models/hey_maya.json
+    - model: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/models/hey_maya.json
       id: hey_maya
     # Trained 2026-08-11 at 30000 samples. The 2000-sample first attempt missed
     # 11% of utterances and was never shipped; this one measures 4.8% miss at
@@ -790,7 +790,7 @@ micro_wake_word:
     #
     # Cutoff 0.98 rather than hey_maya's 0.94: "okay" is a far commoner word in
     # ordinary speech than "hey", so it earns a stricter threshold.
-    - model: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/models/okay_maya.json
+    - model: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/models/okay_maya.json
       id: okay_maya
     - model: hey_jarvis
       id: hey_jarvis

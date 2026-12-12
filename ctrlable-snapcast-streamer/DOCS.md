@@ -31,5 +31,5 @@ This add-on manages Snapcast topology and streams Home Assistant TTS audio to sp
 
 ## Support
 
-- [GitHub Issues](https://github.com/Ctrlable/ha-ctrlable-snapcast-tts/issues)
-- [Full documentation](https://github.com/Ctrlable/ha-ctrlable-snapcast-tts/blob/main/docs/installation.md)
+- [GitHub Issues](https://github.com/Ctrlable/ha-ctrlable-announce/issues)
+- [Full documentation](https://github.com/Ctrlable/ha-ctrlable-announce/blob/main/docs/installation.md)

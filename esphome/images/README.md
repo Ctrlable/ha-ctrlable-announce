@@ -7,7 +7,7 @@ repo, the same way upstream references the Casita set, so a rebuild pulls them
 straight from GitHub and the HAOS VM never has to be touched:
 
 ```
-https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/main/esphome/images/<name>.png
+https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/main/esphome/images/<name>.png
 ```
 
 Two consequences worth knowing. The reference tracks `main`, so replacing a PNG

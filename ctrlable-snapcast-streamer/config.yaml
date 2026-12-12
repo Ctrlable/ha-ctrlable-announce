@@ -3,7 +3,7 @@ name: Ctrlable Snapcast TTS Streamer
 version: "0.1.51"
 image: "ghcr.io/ctrlable/ctrlable-snapcast-streamer-{arch}"
 description: Stream Home Assistant Assist TTS responses to specific Snapcast clients with low-latency, UI-configurable routing.
-url: https://github.com/Ctrlable/ha-ctrlable-snapcast-tts
+url: https://github.com/Ctrlable/ha-ctrlable-announce
 arch:
   - aarch64
   - amd64

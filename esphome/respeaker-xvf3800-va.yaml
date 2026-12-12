@@ -1923,7 +1923,7 @@ micro_wake_word:
     # on the quantized streaming model. The 2000-sample first attempt missed 11%
     # and was never shipped. Cutoff 0.98 rather than hey_maya's 0.94 because
     # "okay" is a far commoner word in speech than "hey".
-    - model: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/69e35f58eeede8899d531d8c8148bdfadc99009c/esphome/models/okay_maya.json
+    - model: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/69e35f58eeede8899d531d8c8148bdfadc99009c/esphome/models/okay_maya.json
       id: okay_maya
     - model: https://raw.githubusercontent.com/formatBCE/Respeaker-Lite-ESPHome-integration/refs/heads/main/microwakeword/models/v2/kenobi.json
       id: kenobi

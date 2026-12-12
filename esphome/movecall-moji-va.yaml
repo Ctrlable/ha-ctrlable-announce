@@ -390,7 +390,7 @@ micro_wake_word:
     # and was never shipped. Cutoff 0.98 rather than hey_maya's 0.94 because
     # "okay" is a far commoner word in speech than "hey". Pinned to a commit:
     # a `main` URL is re-fetched on every compile.
-    - model: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-snapcast-tts/69e35f58eeede8899d531d8c8148bdfadc99009c/esphome/models/okay_maya.json
+    - model: https://raw.githubusercontent.com/Ctrlable/ha-ctrlable-announce/69e35f58eeede8899d531d8c8148bdfadc99009c/esphome/models/okay_maya.json
       id: okay_maya
     # hey_jarvis and hey_mycroft were dropped 2026-10-13: this unit's partition
     # table predates the 8 MB layout (app slots ~1.75 MB) and the Device mode

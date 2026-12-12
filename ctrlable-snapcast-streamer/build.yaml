@@ -3,5 +3,5 @@ build_from:
   amd64: ghcr.io/home-assistant/amd64-base-python:3.12-alpine3.20
   armv7: ghcr.io/home-assistant/armv7-base-python:3.12-alpine3.20
 labels:
-  org.opencontainers.image.source: https://github.com/Ctrlable/ha-ctrlable-snapcast-tts
+  org.opencontainers.image.source: https://github.com/Ctrlable/ha-ctrlable-announce
   org.opencontainers.image.licenses: Apache-2.0

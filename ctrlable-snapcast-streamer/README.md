@@ -2,7 +2,7 @@
 
 HAOS add-on that streams Home Assistant TTS audio to specific Snapcast clients with low latency.
 
-See the [main repository README](https://github.com/Ctrlable/ha-ctrlable-snapcast-tts) for full documentation.
+See the [main repository README](https://github.com/Ctrlable/ha-ctrlable-announce) for full documentation.
 
 ## Planned: this add-on moves to the host
 

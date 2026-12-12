@@ -10,7 +10,7 @@
 ## Add-on doesn't appear in the HA Add-on Store
 
 - Ensure you added the **repository** URL, not the add-on URL
-- URL to add: `https://github.com/Ctrlable/ha-ctrlable-snapcast-tts`
+- URL to add: `https://github.com/Ctrlable/ha-ctrlable-announce`
 - After adding, scroll down in the store — add-ons may take a moment to appear
 
 ## HACS integration not found

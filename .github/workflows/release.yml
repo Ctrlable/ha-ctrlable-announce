@@ -61,7 +61,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-${{ matrix.arch }}:${{ steps.version.outputs.VERSION }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-${{ matrix.arch }}:latest
           labels: |
-            org.opencontainers.image.source=https://github.com/Ctrlable/ha-ctrlable-snapcast-tts
+            org.opencontainers.image.source=https://github.com/Ctrlable/ha-ctrlable-announce
             org.opencontainers.image.version=${{ steps.version.outputs.VERSION }}
             org.opencontainers.image.licenses=Apache-2.0
 

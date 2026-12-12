@@ -70,7 +70,7 @@ Three components, one URL to install both:
 ### Install the Add-on
 
 1. In Home Assistant: **Settings → Add-ons → Add-on Store → ⋮ → Repositories**
-2. Paste: `https://github.com/Ctrlable/ha-ctrlable-snapcast-tts`
+2. Paste: `https://github.com/Ctrlable/ha-ctrlable-announce`
 3. Find **Ctrlable Snapcast TTS Streamer** in the store and install it.
 4. Configure the add-on with your Snapcast server address, then start it.
 5. Copy the bearer token from the add-on's ingress UI.
@@ -78,7 +78,7 @@ Three components, one URL to install both:
 ### Install the Integration (via HACS)
 
 1. In HACS: **⋮ → Custom repositories**
-2. Paste: `https://github.com/Ctrlable/ha-ctrlable-snapcast-tts`, category: **Integration**
+2. Paste: `https://github.com/Ctrlable/ha-ctrlable-announce`, category: **Integration**
 3. Install **Ctrlable Snapcast TTS**
 4. Restart Home Assistant
 5. Go to **Settings → Devices & Services → Add Integration** → search "Ctrlable Snapcast TTS"

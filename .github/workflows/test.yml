@@ -16,6 +16,11 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: |
-          pip install pytest pytest-asyncio httpx fastapi structlog paramiko
+          pip install pytest pytest-asyncio httpx fastapi structlog paramiko voluptuous
       - name: Run tests
         run: pytest tests/ -v --tb=short
+      # Script-style tests (tests/conftest.py keeps them out of pytest).
+      - name: Run script tests
+        run: |
+          python tests/test_announce_volumes.py
+          python tests/test_announcement_players.py

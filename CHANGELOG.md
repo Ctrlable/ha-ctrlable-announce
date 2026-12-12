@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-11
+
+### Changed
+- **Renamed: Ctrlable Snapcast TTS is now Ctrlable Announcements** (domain
+  `ctrlable_snapcast_tts` -> `ctrlable_announce`). It stopped being about
+  Snapcast: it announces on Sonos speakers, the audio host's voice bus and
+  Squeezebox Radios, through the Ctrlable Hardware Manager's announcement
+  service.
+- **The shared sensor is now `sensor.ctrlable_announcing`** ("Announcing"),
+  was `sensor.snapcast_announcing`. The existing entity is renamed, so its
+  history and Assist exposure go with it. On a site with ESPHome voice
+  satellites a hidden `sensor.snapcast_announcing` keeps the same state for
+  satellites flashed before the rename; switch it off in the integration's
+  options ("Keep the old sensor id") once every satellite is reflashed. A site
+  without satellites gets no old id at all.
+- The satellite configs in `esphome/` name `sensor.ctrlable_announcing`
+  (substitution `announcing_entity`) and call `ctrlable_announce.*`.
+
+### Added
+- **Takes over the old setup with every entity id kept.** Adding Ctrlable
+  Announcements where Ctrlable Snapcast TTS is set up offers to take it over:
+  the same address and token, and every announcement player and sensor keeps
+  its entity id, area, name, Assist exposure and hidden/disabled state. The
+  old entry is removed. Studio can start the same takeover (an import naming
+  the old entry).
+- **The old actions keep answering.** `ctrlable_snapcast_tts.announce` (and
+  chime, hold, release, stop, set_mapping) still work, on the new integration.
+- **Found by the Hardware Manager.** When the Hardware Manager's proxy add-on
+  announces the service to the Supervisor, Ctrlable Pro shows "Ctrlable
+  Announcements discovered"; confirming connects it with no address or token
+  to type. A later announcement from a manager at a NEW address updates the
+  existing entry (its container gets its address from DHCP).
+- Published to the Ctrlable Store as `ctrlable_announce`.
+
 ## [0.1.54] — 2026-10-20
 
 ### Added

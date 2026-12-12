@@ -141,7 +141,7 @@ substitutions:
   # per-device binary_sensor, which forced a hand-written entity id that had to
   # agree with the id the device sent -- unmaintainable across devices, and
   # impossible to combine with a build-time MAC suffix.
-  snapcast_announcing_entity: sensor.snapcast_announcing
+  announcing_entity: sensor.ctrlable_announcing
   # Backstop only, for when HA is unreachable or the shared sensor does not
   # exist yet (older integration build). Never the normal path.
   announce_max_wait: 25s
@@ -863,7 +863,7 @@ micro_wake_word:
                 lambda: return id(mode_index) != 0;
               then:
                 - homeassistant.service:
-                    service: ctrlable_snapcast_tts.stop
+                    service: ctrlable_announce.stop
                     data:
                       satellite_id: !lambda return App.get_name();
                       wake_word: !lambda return id(current_wake_word);
@@ -924,7 +924,7 @@ micro_wake_word:
                 # when the silent clip ended, and only then the listening page. Removing the
                 # local playback removes all three frames; the gap is now an explicit delay.
                 - homeassistant.service:
-                    service: ctrlable_snapcast_tts.chime
+                    service: ctrlable_announce.chime
                     data:
                       satellite_id: !lambda return App.get_name();
                       wake_word: !lambda return id(current_wake_word);
@@ -981,7 +981,7 @@ voice_assistant:
           lambda: return id(mode_index) != 0;
         then:
           - homeassistant.service:
-              service: ctrlable_snapcast_tts.hold
+              service: ctrlable_announce.hold
               data:
                 satellite_id: !lambda return App.get_name();
                 wake_word: !lambda return id(current_wake_word);
@@ -1007,7 +1007,7 @@ voice_assistant:
           lambda: return id(mode_index) != 0;
         then:
           - homeassistant.service:
-              service: ctrlable_snapcast_tts.chime
+              service: ctrlable_announce.chime
               data:
                 satellite_id: !lambda return App.get_name();
                 wake_word: !lambda return id(current_wake_word);
@@ -1098,7 +1098,7 @@ voice_assistant:
                 lambda: return id(mode_index) != 0;
               then:
                 - homeassistant.service:
-                    service: ctrlable_snapcast_tts.release
+                    service: ctrlable_announce.release
                     data:
                       satellite_id: !lambda return App.get_name();
                       wake_word: !lambda return id(current_wake_word);
@@ -1117,7 +1117,7 @@ voice_assistant:
           lambda: return id(mode_index) != 0;
         then:
           - homeassistant.service:
-              service: ctrlable_snapcast_tts.release
+              service: ctrlable_announce.release
               data:
                 satellite_id: !lambda return App.get_name();
                 wake_word: !lambda return id(current_wake_word);
@@ -1156,7 +1156,7 @@ voice_assistant:
                     sound_file: !lambda return const_cast<audio::AudioFile*>(id(error_cloud_expired));
               else:
                 - homeassistant.service:
-                    service: ctrlable_snapcast_tts.chime
+                    service: ctrlable_announce.chime
                     data:
                       satellite_id: !lambda return App.get_name();
                       wake_word: !lambda return id(current_wake_word);
@@ -1464,7 +1464,7 @@ touchscreen:
                   lambda: return id(mode_index) != 0;
                 then:
                   - homeassistant.service:
-                      service: ctrlable_snapcast_tts.stop
+                      service: ctrlable_announce.stop
                       data:
                         satellite_id: !lambda return App.get_name();
                         wake_word: !lambda return id(current_wake_word);
@@ -1561,7 +1561,7 @@ script:
   #
   # homeassistant.service is fire-and-forget, so this call itself says nothing
   # about when playback ended. The signal comes back the other way: the
-  # integration holds ${snapcast_announcing_entity} ON for the span of the
+  # integration holds ${announcing_entity} ON for the span of the
   # announce, and the add-on only returns once the room has stopped talking, so
   # that sensor's ON->OFF edge is the real end of playback. Verified 2026-08-09 --
   # a 23.2s hold for a long answer and 3.4s for a short one, tracking the audio
@@ -1581,7 +1581,7 @@ script:
       # the same trade the Linux satellites make.
       - script.execute: arm_stop_word
       - homeassistant.service:
-          service: ctrlable_snapcast_tts.announce
+          service: ctrlable_announce.announce
           data:
             url: !lambda return id(last_tts_url);
             satellite_id: !lambda return App.get_name();
@@ -1592,7 +1592,7 @@ script:
             # before: swept 34% -> 7% across four exchanges with no audible
             # change, because the client sat at 55% the whole time.
             volume: !lambda return to_string((int)(id(va_media_player).volume * 100));
-      # Normal path is snapcast_announcing going ON then OFF above. This only
+      # Normal path is the announcing sensor going ON then OFF above. This only
       # fires if that never arrives -- HA down, integration too old to expose
       # the entity, or the sensor wedged ON.
       - delay: ${announce_max_wait}
@@ -1924,8 +1924,8 @@ text_sensor:
   # substring of "kitchen-a1b2c3", so find() would let one device release
   # another device's hold.
   - platform: homeassistant
-    id: snapcast_announcing_list
-    entity_id: ${snapcast_announcing_entity}
+    id: announcing_list
+    entity_id: ${announcing_entity}
     internal: true
     on_value:
       - lambda: |-

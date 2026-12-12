@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]
-                       / "custom_components" / "ctrlable_snapcast_tts"))
+                       / "custom_components" / "ctrlable_announce"))
 import voice_status as vs  # noqa: E402
 
 SAT = "assist_satellite.waveshare_1_85c_840034_assist_satellite"

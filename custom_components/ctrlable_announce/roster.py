@@ -256,15 +256,15 @@ async def push(hass: HomeAssistant, client) -> None:
     try:
         satellites = collect(hass)
     except Exception:
-        _LOGGER.exception("ctrlable_snapcast_tts: could not collect the satellite roster")
+        _LOGGER.exception("ctrlable_announce: could not collect the satellite roster")
         return
 
     if not satellites:
-        _LOGGER.debug("ctrlable_snapcast_tts: no assist_satellite entities to push")
+        _LOGGER.debug("ctrlable_announce: no assist_satellite entities to push")
         return
 
     try:
         await client.push_satellites(satellites)
-        _LOGGER.debug("ctrlable_snapcast_tts: pushed %d satellites", len(satellites))
+        _LOGGER.debug("ctrlable_announce: pushed %d satellites", len(satellites))
     except Exception as exc:  # noqa: BLE001 - a streamer that is down must not break HA
-        _LOGGER.debug("ctrlable_snapcast_tts: roster push failed — %s", exc)
+        _LOGGER.debug("ctrlable_announce: roster push failed — %s", exc)

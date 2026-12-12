@@ -1,6 +1,6 @@
 # Ctrlable Atom Echo — Snapcast satellite
 #
-# Routes every TTS response to Snapcast via the ctrlable_snapcast_tts HA
+# Routes every TTS response to Snapcast via the ctrlable_announce HA
 # service. No speaker or media_player components are registered, so
 # ESPHome never auto-routes TTS URLs locally — zero OOM loop.
 #
@@ -242,7 +242,7 @@ voice_assistant:
         then:
           - lambda: 'id(last_tts_url) = x;'
           - homeassistant.service:
-              service: ctrlable_snapcast_tts.announce
+              service: ctrlable_announce.announce
               data:
                 url: !lambda 'return x;'
                 satellite_id: "${name}"
@@ -255,7 +255,7 @@ voice_assistant:
         then:
           - lambda: 'id(last_tts_url) = x;'
           - homeassistant.service:
-              service: ctrlable_snapcast_tts.announce
+              service: ctrlable_announce.announce
               data:
                 url: !lambda 'return x;'
                 satellite_id: "${name}"

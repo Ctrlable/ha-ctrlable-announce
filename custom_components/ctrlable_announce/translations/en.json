@@ -1,0 +1,57 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Connect to the Ctrlable Hardware Manager",
+        "description": "Enter the address of the Hardware Manager's announcement service (port 8099) and its access token, shown in the Hardware Manager on its Announcements page (Access token).",
+        "data": {
+          "addon_url": "Announcement service address",
+          "bearer_token": "Access token",
+          "satellites": "Only these satellites (leave empty for all)"
+        }
+      },
+      "takeover": {
+        "title": "Take over Ctrlable Snapcast TTS",
+        "description": "Ctrlable Snapcast TTS is the old name of this integration. Its setup ({found}) will be moved here: the same connection, and every announcement player and sensor keeps its entity id, area and name. The old entry is then removed."
+      },
+      "hassio_confirm": {
+        "title": "Ctrlable Announcements",
+        "description": "{name} offers announcements at {url}. Connect Ctrlable Pro to it? If Ctrlable Snapcast TTS (the old name) is set up, it is taken over: same players, same entity ids."
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the announcement service. Check the address and that the Ctrlable Hardware Manager is running.",
+      "invalid_auth": "The access token was refused. Copy it again from the Hardware Manager (Announcements page → Access token).",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This announcement service is already connected.",
+      "nothing_to_take_over": "There is no Ctrlable Snapcast TTS setup left to take over.",
+      "not_announce_service": "The Hardware Manager did not send an address and token.",
+      "cannot_connect": "Cannot reach the announcement service. Check the address and that the Ctrlable Hardware Manager is running."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Connection",
+        "description": "Which satellite answers in which area is set on the Hardware Manager's Announcements page.",
+        "data": {
+          "addon_url": "Announcement service address",
+          "bearer_token": "Access token",
+          "satellites": "Only these satellites (leave empty for all)",
+          "old_sensor_id": "Keep the old sensor id (sensor.snapcast_announcing)"
+        },
+        "data_description": {
+          "old_sensor_id": "Satellites flashed before the rename read sensor.snapcast_announcing instead of sensor.ctrlable_announcing. Turn this off once every satellite is reflashed."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the announcement service. Check the address and that the Ctrlable Hardware Manager is running.",
+      "invalid_auth": "The access token was refused. Copy it again from the Hardware Manager (Announcements page → Access token).",
+      "unknown": "Unexpected error."
+    }
+  }
+}

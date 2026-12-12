@@ -1,4 +1,4 @@
-"""Ctrlable Snapcast TTS integration."""
+"""Ctrlable Announcements (formerly Ctrlable Snapcast TTS)."""
 from __future__ import annotations
 
 import logging
@@ -12,8 +12,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
 
 from .api import AddonApiClient
-from . import roster, voice_status
-from .const import CONF_ADDON_URL, CONF_BEARER_TOKEN, CONF_SATELLITES, DOMAIN, PLATFORMS
+from . import roster, takeover, voice_status
+from .const import CONF_ADDON_URL, CONF_BEARER_TOKEN, CONF_SATELLITES, DOMAIN, OLD_DOMAIN, PLATFORMS
 from .services import (
     ANNOUNCE_SCHEMA,
     CHIME_SCHEMA,
@@ -30,6 +30,41 @@ from .services import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+async def _describe_old_names(hass: HomeAssistant) -> None:
+    """Describe the old name's actions from our own services.yaml.
+
+    Without a description HA looks for ctrlable_snapcast_tts/services.yaml --
+    an integration no longer installed -- and logs "Failed to load services.yaml"
+    every time the action list is built (Developer tools, automation editor)."""
+    from pathlib import Path  # noqa: PLC0415
+
+    from homeassistant.helpers.service import async_set_service_schema  # noqa: PLC0415
+    from homeassistant.util.yaml import load_yaml  # noqa: PLC0415
+
+    path = str(Path(__file__).parent / "services.yaml")
+    try:
+        described = await hass.async_add_executor_job(load_yaml, path) or {}
+    except Exception:  # noqa: BLE001 -- a description is never worth failing setup
+        _LOGGER.debug("ctrlable_announce: could not read %s", path, exc_info=True)
+        described = {}
+    for name, _handler, _schema in SERVICES:
+        d = dict(described.get(name) or {})
+        d["name"] = f"{d.get('name') or name} (old name)"
+        d["description"] = (f"{d.get('description') or ''} Same as ctrlable_announce.{name}; "
+                            "this name is kept from before the integration became "
+                            "Ctrlable Announcements.").strip()
+        async_set_service_schema(hass, OLD_DOMAIN, name, d)
+
+
+SERVICES = (
+    ("announce", handle_announce, ANNOUNCE_SCHEMA),
+    ("chime", handle_chime, CHIME_SCHEMA),
+    ("hold", handle_hold, HOLD_SCHEMA),
+    ("release", handle_release, RELEASE_SCHEMA),
+    ("stop", handle_stop, STOP_SCHEMA),
+    ("set_mapping", handle_set_mapping, SET_MAPPING_SCHEMA),
+)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -49,24 +84,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "satellites": satellites,
     }
 
-    hass.services.async_register(
-        DOMAIN, "announce", partial(handle_announce, hass), schema=ANNOUNCE_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN, "chime", partial(handle_chime, hass), schema=CHIME_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN, "hold", partial(handle_hold, hass), schema=HOLD_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN, "release", partial(handle_release, hass), schema=RELEASE_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN, "stop", partial(handle_stop, hass), schema=STOP_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN, "set_mapping", partial(handle_set_mapping, hass), schema=SET_MAPPING_SCHEMA
-    )
+    # Taken over from Ctrlable Snapcast TTS: its entities back on their own ids,
+    # BEFORE the platforms add any (takeover.py).
+    takeover.restore(hass, entry)
+
+    # The old name's data, for callers that still look there (Studio before it
+    # knew the new name). Only when nothing of the old integration holds it.
+    if not hass.data.get(OLD_DOMAIN):
+        hass.data[OLD_DOMAIN] = hass.data[DOMAIN]
+
+    for domain in (DOMAIN, OLD_DOMAIN):
+        # The old name's actions keep answering, so automations and satellites
+        # that call ctrlable_snapcast_tts.announce do not break -- unless the old
+        # integration itself is still loaded and holds them.
+        if domain == OLD_DOMAIN and hass.services.has_service(OLD_DOMAIN, "announce"):
+            continue
+        for name, handler, schema in SERVICES:
+            hass.services.async_register(domain, name, partial(handler, hass), schema=schema)
+        if domain == OLD_DOMAIN:
+            await _describe_old_names(hass)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
@@ -197,12 +233,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         return False
     hass.data[DOMAIN].pop(entry.entry_id, None)
     if not hass.data[DOMAIN]:
-        hass.services.async_remove(DOMAIN, "announce")
-        hass.services.async_remove(DOMAIN, "chime")
-        hass.services.async_remove(DOMAIN, "hold")
-        hass.services.async_remove(DOMAIN, "release")
-        hass.services.async_remove(DOMAIN, "stop")
-        hass.services.async_remove(DOMAIN, "set_mapping")
+        for name, _handler, _schema in SERVICES:
+            hass.services.async_remove(DOMAIN, name)
+        if hass.data.get(OLD_DOMAIN) is hass.data[DOMAIN]:
+            # The aliases are ours only while the old data slot points at us.
+            for name, _handler, _schema in SERVICES:
+                hass.services.async_remove(OLD_DOMAIN, name)
+            hass.data.pop(OLD_DOMAIN, None)
     return True
 
 

@@ -2,7 +2,7 @@
 import sys
 import os
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "custom_components", "ctrlable_snapcast_tts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "custom_components", "ctrlable_announce"))
 
 import pytest
 from mapping import NoMatchingMappingError, SatelliteNotMappedError, resolve, upsert

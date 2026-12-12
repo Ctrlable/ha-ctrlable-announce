@@ -1,4 +1,4 @@
-"""Async HTTP client for the Ctrlable Snapcast Streamer add-on."""
+"""Async HTTP client for the announcement service (Ctrlable Hardware Manager)."""
 from __future__ import annotations
 
 import httpx

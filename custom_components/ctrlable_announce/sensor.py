@@ -6,7 +6,7 @@ A satellite needs to know when ITS answer finished playing. The obvious shape is
 one sensor per satellite, and that is what binary_sensor.py does -- but it forces
 every device config to name its own entity:
 
-    snapcast_announcing_entity: binary_sensor.<this device>_announcing
+    announcing_entity: binary_sensor.<this device>_announcing
 
 which is a compile-time string. So the id the device SENDS and the entity it
 SUBSCRIBES TO both have to be edited per device, by hand, in agreement. Get them
@@ -32,10 +32,17 @@ import logging
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, SIGNAL_ANNOUNCING_ANY
+from .const import (
+    ANNOUNCING_SENSOR,
+    CONF_OLD_SENSOR_ID,
+    DOMAIN,
+    OLD_ANNOUNCING_SENSOR,
+    SIGNAL_ANNOUNCING_ANY,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,7 +55,37 @@ _MAX_STATE = 250
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    async_add_entities([AnnouncingSatellites(entry)])
+    """The sensor on sensor.ctrlable_announcing, and -- while satellites flashed
+    before the rename may still subscribe to it -- a hidden mirror on
+    sensor.snapcast_announcing.
+
+    The existing registry entry is RENAMED rather than replaced: same unique id,
+    so its history and options (Assist exposure) go with it. Whether the old id
+    is still needed is decided once, at that rename, from whether the site has
+    ESPHome voice satellites at all (Pinecrest yes, 286 PAV no), and kept in the
+    entry so it can be switched off in the options once all are reflashed."""
+    reg = er.async_get(hass)
+    uid = f"{entry.entry_id}_announcing_any"
+    keep = entry.data.get(CONF_OLD_SENSOR_ID)
+    if (reg.async_get_entity_id("sensor", DOMAIN, uid) == OLD_ANNOUNCING_SENSOR
+            and reg.async_get(ANNOUNCING_SENSOR) is None):
+        if keep is None:
+            keep = any(e.domain == "assist_satellite" and e.platform == "esphome"
+                       for e in reg.entities.values())
+            hass.config_entries.async_update_entry(
+                entry, data={**entry.data, CONF_OLD_SENSOR_ID: keep})
+        reg.async_update_entity(OLD_ANNOUNCING_SENSOR, new_entity_id=ANNOUNCING_SENSOR)
+        _LOGGER.info("ctrlable_announce: %s is now %s%s", OLD_ANNOUNCING_SENSOR, ANNOUNCING_SENSOR,
+                     "; the old id is kept for satellites not yet reflashed" if keep else "")
+
+    entities: list[AnnouncingSatellites] = [AnnouncingSatellites(entry)]
+    mirror_uid = f"{uid}_old_id"
+    held = reg.async_get(OLD_ANNOUNCING_SENSOR)
+    if keep and (held is None or (held.platform == DOMAIN and held.unique_id == mirror_uid)):
+        entities.append(OldIdAnnouncingSatellites(entry))
+    elif not keep and (old_mirror := reg.async_get_entity_id("sensor", DOMAIN, mirror_uid)):
+        reg.async_remove(old_mirror)
+    async_add_entities(entities)
 
 
 class AnnouncingSatellites(SensorEntity):
@@ -56,9 +93,13 @@ class AnnouncingSatellites(SensorEntity):
 
     _attr_should_poll = False
     _attr_icon = "mdi:cast-audio"
-    _attr_name = "Snapcast announcing"
+    _attr_name = "Announcing"
 
     def __init__(self, entry: ConfigEntry) -> None:
+        # Every satellite's config names exactly this id (substitution
+        # announcing_entity), so it is asked for outright rather than derived
+        # from the name. An existing entry is renamed to it in setup above.
+        self.entity_id = ANNOUNCING_SENSOR
         # Fixed unique_id, NOT derived from any satellite: every device config
         # references this one entity by a hard-coded id, so it must be stable
         # for the life of the integration.
@@ -99,3 +140,16 @@ class AnnouncingSatellites(SensorEntity):
         self.async_on_remove(
             async_dispatcher_connect(self.hass, SIGNAL_ANNOUNCING_ANY, _changed)
         )
+
+
+class OldIdAnnouncingSatellites(AnnouncingSatellites):
+    """The same answer on sensor.snapcast_announcing, for satellites flashed
+    before the rename. Hidden: nobody should pick it for anything new."""
+
+    _attr_name = "Announcing (old id)"
+    _attr_entity_registry_visible_default = False
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        super().__init__(entry)
+        self.entity_id = OLD_ANNOUNCING_SENSOR
+        self._attr_unique_id = f"{entry.entry_id}_announcing_any_old_id"

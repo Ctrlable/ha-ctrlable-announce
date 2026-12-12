@@ -148,7 +148,7 @@ class Follower:
                     await self._send({"satellite_ids": self.candidates, "phase": self.phase,
                                       "heard": self.heard, "answer": self.answer})
                 except Exception as exc:  # noqa: BLE001 - no screen is worth an error in HA
-                    _LOGGER.debug("ctrlable_snapcast_tts: voice status push failed -- %s", exc)
+                    _LOGGER.debug("ctrlable_announce: voice status push failed -- %s", exc)
             if self.phase == "idle" and self._clock() >= self._until:
                 return
             await self._sleep(POLL_S)

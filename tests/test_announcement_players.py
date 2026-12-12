@@ -24,7 +24,7 @@ import pathlib
 import sys
 import types
 
-PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "ctrlable_snapcast_tts"
+PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "ctrlable_announce"
 fails = 0
 
 
@@ -163,7 +163,7 @@ class Client:
 
 class Hass:
     def __init__(self, client):
-        self.data = {"ctrlable_snapcast_tts": {"e1": {"client": client}}}
+        self.data = {"ctrlable_announce": {"e1": {"client": client}}}
 
     def async_create_task(self, coro):
         return asyncio.get_running_loop().create_task(coro)

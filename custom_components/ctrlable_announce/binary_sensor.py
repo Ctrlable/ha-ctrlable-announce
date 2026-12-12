@@ -58,7 +58,7 @@ async def async_setup_entry(
             _add(mapping.get("satellite_id", ""))
     except Exception as exc:  # noqa: BLE001 - never block setup on the add-on
         _LOGGER.warning(
-            "ctrlable_snapcast_tts: could not seed announcing sensors from "
+            "ctrlable_announce: could not seed announcing sensors from "
             "mappings (%s); they will appear on first announce instead",
             exc,
         )

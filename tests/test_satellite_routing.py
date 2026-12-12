@@ -13,7 +13,7 @@ from __future__ import annotations
 import pathlib
 
 _SRC = (pathlib.Path(__file__).resolve().parents[1]
-        / "custom_components" / "ctrlable_snapcast_tts" / "services.py").read_text()
+        / "custom_components" / "ctrlable_announce" / "services.py").read_text()
 _FN = _SRC[_SRC.index("def _get_client"):_SRC.index("def _source_host")]
 _NS: dict = {"HomeAssistant": object, "AddonApiClient": object, "DOMAIN": "d"}
 exec(compile(_FN, "services._get_client", "exec"), _NS)

@@ -58,7 +58,7 @@ substitutions:
   # per-device binary_sensor, which forced a hand-written entity id that had to
   # agree with the id the device sent -- unmaintainable across devices, and
   # impossible to combine with a build-time MAC suffix.
-  snapcast_announcing_entity: sensor.snapcast_announcing
+  announcing_entity: sensor.ctrlable_announcing
   # Backstop only, for when HA is unreachable or the shared sensor does not
   # exist yet (older integration build). Never the normal path.
   announce_max_wait: 25s
@@ -607,8 +607,8 @@ text_sensor:
   # substring of "kitchen-a1b2c3", so find() would let one device release
   # another device's hold.
   - platform: homeassistant
-    id: snapcast_announcing_list
-    entity_id: ${snapcast_announcing_entity}
+    id: announcing_list
+    entity_id: ${announcing_entity}
     internal: true
     on_value:
       - lambda: |-
@@ -782,7 +782,7 @@ script:
   # instead of being duplicated into every device's firmware.
   #
   # The call is fire-and-forget; completion comes back the other way via
-  # ${snapcast_announcing_entity}.
+  # ${announcing_entity}.
   #
   # Local mode ("Play answers on this device" ON) sends nothing: the media
   # player is already playing the answer here, and the exchange ends the stock
@@ -799,7 +799,7 @@ script:
           else:
             - lambda: id(responding) = true;
             - homeassistant.service:
-                service: ctrlable_snapcast_tts.announce
+                service: ctrlable_announce.announce
                 data:
                   url: !lambda return id(last_tts_url);
                   satellite_id: !lambda return App.get_name();
@@ -1651,7 +1651,7 @@ i2s_audio:
 
 microphone:
   - platform: i2s_audio
-    id: i2s_mics
+    id: i2s_mics_raw
     i2s_din_pin: GPIO43
     adc_type: external
     pdm: false
@@ -1660,6 +1660,13 @@ microphone:
     i2s_mode: secondary
     i2s_audio_id: i2s_input
     channel: stereo
+  # Wake word and voice need 16 kHz; the I2S clocks run at 48 kHz for speaker
+  # and microphones together. Both channels stay (wake word 1, voice 0).
+  - platform: decimator
+    id: i2s_mics
+    microphone:
+      microphone: i2s_mics_raw
+      channels: [0, 1]
 
 speaker:
   # Hardware speaker output
@@ -1812,16 +1819,16 @@ media_player:
               duration: 1.0s
 
 external_components:
+  # The decimator microphone (48 kHz I2S -> 16 kHz for wake word and voice),
+  # from Respeaker Lite 2026.10.4, as the XVF3800 project itself does since
+  # 2026-10. Replaces the formatBCE/esphome i2s_audio fork (pinned 9f8c1d0),
+  # which does not build on ESPHome 2026.11 (audio_dac_ -> audio_dacs_).
   - source:
       type: git
-      url: https://github.com/formatBCE/esphome
-      # PINNED. A branch name here is re-fetched on every compile (refresh: 0s),
-      # so upstream changes reached this device unannounced: on 2026-10-02/03
-      # the mic driver and the XVF routing changed under a yaml that had not.
-      # Move these on purpose, test, then commit the new SHA.
-      ref: 9f8c1d07dec4dd81d4b19d53621a63ede85391f1  # respeaker_microphone, 2026-09-27
+      url: https://github.com/formatBCE/Respeaker-Lite-ESPHome-integration
+      ref: c01d4c4e802e94d66346bc634d1f3478278647b3  # tag 2026.10.4 (pinned, see above)
     components:
-      - i2s_audio
+      - decimator
     refresh: 0s
   - source:
       type: git
@@ -2012,7 +2019,7 @@ micro_wake_word:
                       # from it is in the room, not here. Idempotent, so it
                       # costs nothing when there was no sound to stop.
                       - homeassistant.service:
-                          service: ctrlable_snapcast_tts.stop
+                          service: ctrlable_announce.stop
                           data:
                             satellite_id: !lambda return App.get_name();
                             wake_word: !lambda return id(current_wake_word);
@@ -2034,7 +2041,7 @@ micro_wake_word:
                             # changed nothing audible. The reply is an ffmpeg
                             # process in the streamer; this is what reaches it.
                             - homeassistant.service:
-                                service: ctrlable_snapcast_tts.stop
+                                service: ctrlable_announce.stop
                                 data:
                                   satellite_id: !lambda return App.get_name();
                                   wake_word: !lambda return id(current_wake_word);
@@ -2051,7 +2058,7 @@ micro_wake_word:
                                   switch.is_on: wake_sound
                                 then:
                                   - homeassistant.service:
-                                      service: ctrlable_snapcast_tts.chime
+                                      service: ctrlable_announce.chime
                                       data:
                                         satellite_id: !lambda return App.get_name();
                                         wake_word: !lambda return id(current_wake_word);
@@ -2253,7 +2260,7 @@ voice_assistant:
   on_error:
     # --- Ctrlable Snapcast routing ---
     - homeassistant.service:
-        service: ctrlable_snapcast_tts.release
+        service: ctrlable_announce.release
         data:
           satellite_id: !lambda return App.get_name();
           wake_word: !lambda return id(current_wake_word);
@@ -2290,7 +2297,7 @@ voice_assistant:
     # the mic with no chime and nothing else would duck the music -- exactly
     # when the microphone least wants it. Idempotent; the answer releases it.
     - homeassistant.service:
-        service: ctrlable_snapcast_tts.hold
+        service: ctrlable_announce.hold
         data:
           satellite_id: !lambda return App.get_name();
           wake_word: !lambda return id(current_wake_word);
@@ -2303,7 +2310,7 @@ voice_assistant:
     - lambda: id(voice_assistant_phase) = ${voice_assist_thinking_phase_id};
     # --- Ctrlable Snapcast routing ---
     - homeassistant.service:
-        service: ctrlable_snapcast_tts.chime
+        service: ctrlable_announce.chime
         data:
           satellite_id: !lambda return App.get_name();
           wake_word: !lambda return id(current_wake_word);
@@ -2387,7 +2394,7 @@ voice_assistant:
           lambda: return !id(responding);
         then:
           - homeassistant.service:
-              service: ctrlable_snapcast_tts.release
+              service: ctrlable_announce.release
               data:
                 satellite_id: !lambda return App.get_name();
                 wake_word: !lambda return id(current_wake_word);

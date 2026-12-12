@@ -22,7 +22,7 @@ for name in ("homeassistant", "homeassistant.core", "homeassistant.helpers",
 sys.modules["homeassistant.core"].HomeAssistant = object
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]
-                       / "custom_components" / "ctrlable_snapcast_tts"))
+                       / "custom_components" / "ctrlable_announce"))
 import roster  # noqa: E402
 
 

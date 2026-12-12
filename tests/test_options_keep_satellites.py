@@ -18,7 +18,7 @@ import sys
 import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PKG = ROOT / "custom_components" / "ctrlable_snapcast_tts"
+PKG = ROOT / "custom_components" / "ctrlable_announce"
 
 
 def stub(name, **attrs):
@@ -40,7 +40,7 @@ class _Flow:
 
 
 stub("homeassistant")
-stub("homeassistant.config_entries", ConfigEntry=object, ConfigFlow=_Flow, OptionsFlow=_Flow)
+stub("homeassistant.config_entries", SOURCE_IMPORT="import", ConfigEntry=object, ConfigFlow=_Flow, OptionsFlow=_Flow)
 stub("homeassistant.core", callback=lambda f: f)
 stub("homeassistant.data_entry_flow", FlowResult=dict)
 
@@ -61,17 +61,17 @@ class AddonApiClient:
         return {"ok": True}
 
 
-pkg = stub("ctrlable_snapcast_tts")
+pkg = stub("ctrlable_announce")
 pkg.__path__ = [str(PKG)]
-stub("ctrlable_snapcast_tts.api", AddonApiClient=AddonApiClient,
+stub("ctrlable_announce.api", AddonApiClient=AddonApiClient,
      CannotConnectError=CannotConnectError, InvalidAuthError=InvalidAuthError)
-for mod in ("const", "config_flow"):
-    spec = importlib.util.spec_from_file_location("ctrlable_snapcast_tts." + mod,
+for mod in ("const", "takeover", "config_flow"):
+    spec = importlib.util.spec_from_file_location("ctrlable_announce." + mod,
                                                   PKG / (mod + ".py"))
     m = importlib.util.module_from_spec(spec)
-    sys.modules["ctrlable_snapcast_tts." + mod] = m
+    sys.modules["ctrlable_announce." + mod] = m
     spec.loader.exec_module(m)
-cf = sys.modules["ctrlable_snapcast_tts.config_flow"]
+cf = sys.modules["ctrlable_announce.config_flow"]
 
 
 class Entry:
@@ -93,7 +93,7 @@ failures = []
 
 entry = Entry({"addon_url": "http://10.1.8.67:8099", "bearer_token": "t",
                "satellites": "waveshare-185c-840034"})
-flow = cf.CtrlableSnapcastTtsOptionsFlow(entry)
+flow = cf.CtrlableAnnounceOptionsFlow(entry)
 flow.hass = hass
 form = asyncio.run(flow.async_step_init(None))
 if form.get("type") != "form":

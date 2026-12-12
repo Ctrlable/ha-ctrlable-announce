@@ -178,7 +178,7 @@ voice_assistant:
               then:
                 - lambda: 'id(last_tts_url) = x;'
                 - homeassistant.service:
-                    service: ctrlable_snapcast_tts.announce
+                    service: ctrlable_announce.announce
                     data:
                       url: !lambda 'return x;'
                       satellite_id: "${name}"
@@ -204,7 +204,7 @@ voice_assistant:
               then:
                 - lambda: 'id(last_tts_url) = x;'
                 - homeassistant.service:
-                    service: ctrlable_snapcast_tts.announce
+                    service: ctrlable_announce.announce
                     data:
                       url: !lambda 'return x;'
                       satellite_id: "${name}"

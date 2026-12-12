@@ -26,7 +26,7 @@ substitutions:
   # per-device binary_sensor, which forced a hand-written entity id that had to
   # agree with the id the device sent -- unmaintainable across devices, and
   # impossible to combine with a build-time MAC suffix.
-  snapcast_announcing_entity: sensor.snapcast_announcing
+  announcing_entity: sensor.ctrlable_announcing
   # Backstop only, for when HA is unreachable or the shared sensor does not
   # exist yet (older integration build). Never the normal path.
   announce_max_wait: 25s
@@ -391,7 +391,7 @@ micro_wake_word:
           # actually silences it. media_player.stop only clears the local
           # pipeline and the assist_satellite state.
           - homeassistant.service:
-              service: ctrlable_snapcast_tts.stop
+              service: ctrlable_announce.stop
               data:
                 satellite_id: !lambda return App.get_name();
                 wake_word: !lambda return id(current_wake_word);
@@ -434,7 +434,7 @@ micro_wake_word:
                 lambda: return id(responding);
               then:
                 - homeassistant.service:
-                    service: ctrlable_snapcast_tts.stop
+                    service: ctrlable_announce.stop
                     data:
                       satellite_id: !lambda return App.get_name();
                       wake_word: !lambda return id(current_wake_word);
@@ -485,7 +485,7 @@ voice_assistant:
     # the mic with NO chime, so nothing held the duck and music played at full
     # volume straight into the microphone. Idempotent; the answer releases it.
     - homeassistant.service:
-        service: ctrlable_snapcast_tts.hold
+        service: ctrlable_announce.hold
         data:
           satellite_id: !lambda return App.get_name();
           wake_word: !lambda return id(current_wake_word);
@@ -501,7 +501,7 @@ voice_assistant:
           lambda: return id(mode_index) != 0;
         then:
           - homeassistant.service:
-              service: ctrlable_snapcast_tts.chime
+              service: ctrlable_announce.chime
               data:
                 satellite_id: !lambda return App.get_name();
                 wake_word: !lambda return id(current_wake_word);
@@ -566,7 +566,7 @@ voice_assistant:
           # its watchdog fires. Unconditional and idempotent -- releasing a zone
           # that is not held is a no-op in the add-on.
           - homeassistant.service:
-              service: ctrlable_snapcast_tts.release
+              service: ctrlable_announce.release
               data:
                 satellite_id: !lambda return App.get_name();
                 wake_word: !lambda return id(current_wake_word);
@@ -582,7 +582,7 @@ voice_assistant:
     # its watchdog fires. Unconditional and idempotent -- releasing a zone
     # that is not held is a no-op in the add-on.
     - homeassistant.service:
-        service: ctrlable_snapcast_tts.release
+        service: ctrlable_announce.release
         data:
           satellite_id: !lambda return App.get_name();
           wake_word: !lambda return id(current_wake_word);
@@ -621,7 +621,7 @@ voice_assistant:
                     sound_file: !lambda return const_cast<audio::AudioFile*>(id(error_cloud_expired));
               else:
                 - homeassistant.service:
-                    service: ctrlable_snapcast_tts.chime
+                    service: ctrlable_announce.chime
                     data:
                       satellite_id: !lambda return App.get_name();
                       wake_word: !lambda return id(current_wake_word);
@@ -681,7 +681,7 @@ script:
             # locally and waited for it to finish before opening the mic; here
             # the local speaker is silent, so that wait would be dead air.
             - homeassistant.service:
-                service: ctrlable_snapcast_tts.chime
+                service: ctrlable_announce.chime
                 data:
                   satellite_id: !lambda return App.get_name();
                   wake_word: !lambda return id(current_wake_word);
@@ -731,7 +731,7 @@ script:
   # flow instead of being duplicated into every device's firmware.
   #
   # The call itself is fire-and-forget; the completion signal comes back the
-  # other way, via ${snapcast_announcing_entity}.
+  # other way, via ${announcing_entity}.
   #
   # Regular mode sends nothing: the media player is already playing the answer
   # here and the exchange ends the stock way. `responding` stays false, so
@@ -758,7 +758,7 @@ script:
             # the same trade the Linux satellites make.
             - script.execute: arm_stop_word
             - homeassistant.service:
-                service: ctrlable_snapcast_tts.announce
+                service: ctrlable_announce.announce
                 data:
                   url: !lambda return id(last_tts_url);
                   satellite_id: !lambda return App.get_name();
@@ -1261,8 +1261,8 @@ text_sensor:
   # substring of "kitchen-a1b2c3", so find() would let one device release
   # another device's hold.
   - platform: homeassistant
-    id: snapcast_announcing_list
-    entity_id: ${snapcast_announcing_entity}
+    id: announcing_list
+    entity_id: ${announcing_entity}
     internal: true
     on_value:
       - lambda: |-

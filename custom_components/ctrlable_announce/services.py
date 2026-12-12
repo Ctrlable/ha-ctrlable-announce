@@ -1,4 +1,4 @@
-"""Service handlers for ctrlable_snapcast_tts."""
+"""Service handlers for Ctrlable Announcements."""
 from __future__ import annotations
 
 import logging
@@ -134,7 +134,7 @@ async def handle_announce(hass: HomeAssistant, call: ServiceCall) -> None:
     # without knowing which streamer's snapserver they belong to.
     client = _get_client(hass, call.data.get("satellite_id", ""))
     if client is None:
-        _LOGGER.error("ctrlable_snapcast_tts: integration not set up")
+        _LOGGER.error("ctrlable_announce: integration not set up")
         return
 
     url: str = call.data["url"]
@@ -164,24 +164,24 @@ async def handle_announce(hass: HomeAssistant, call: ServiceCall) -> None:
             )
         except SatelliteNotMappedError:
             _LOGGER.warning(
-                "ctrlable_snapcast_tts: satellite %r has no mapping configured", satellite_id
+                "ctrlable_announce: satellite %r has no mapping configured", satellite_id
             )
             return
         except NoMatchingMappingError:
             _LOGGER.warning(
-                "ctrlable_snapcast_tts: no mapping for satellite=%r wake_word=%r",
+                "ctrlable_announce: no mapping for satellite=%r wake_word=%r",
                 satellite_id,
                 wake_word,
             )
             return
         except CannotConnectError:
-            _LOGGER.error("ctrlable_snapcast_tts: cannot reach add-on at %s", client._url)
+            _LOGGER.error("ctrlable_announce: cannot reach add-on at %s", client._url)
             return
         except InvalidAuthError:
-            _LOGGER.error("ctrlable_snapcast_tts: bearer token rejected by add-on")
+            _LOGGER.error("ctrlable_announce: bearer token rejected by add-on")
             return
         except Exception as exc:
-            _LOGGER.error("ctrlable_snapcast_tts: announce failed — %s", exc)
+            _LOGGER.error("ctrlable_announce: announce failed — %s", exc)
             return
         finally:
             async_dispatcher_send(hass, SIGNAL_ANNOUNCING.format(satellite_id), False)
@@ -191,7 +191,7 @@ async def handle_announce(hass: HomeAssistant, call: ServiceCall) -> None:
             EVENT_ANNOUNCED,
             {"url": url, "satellite_id": satellite_id, "wake_word": wake_word, "results": results},
         )
-        _LOGGER.debug("ctrlable_snapcast_tts: announced via satellite %r — %s", satellite_id, results)
+        _LOGGER.debug("ctrlable_announce: announced via satellite %r — %s", satellite_id, results)
         return
 
     volumes = {k: v for k, v in (call.data.get("volumes") or {}).items() if k in target_ids}
@@ -202,20 +202,20 @@ async def handle_announce(hass: HomeAssistant, call: ServiceCall) -> None:
         else:
             results = await client.announce_multi(target_ids, url, source_host, volume, volumes or None)
     except CannotConnectError:
-        _LOGGER.error("ctrlable_snapcast_tts: cannot reach add-on at %s", client._url)
+        _LOGGER.error("ctrlable_announce: cannot reach add-on at %s", client._url)
         return
     except InvalidAuthError:
-        _LOGGER.error("ctrlable_snapcast_tts: bearer token rejected by add-on")
+        _LOGGER.error("ctrlable_announce: bearer token rejected by add-on")
         return
     except Exception as exc:
-        _LOGGER.error("ctrlable_snapcast_tts: announce failed — %s", exc)
+        _LOGGER.error("ctrlable_announce: announce failed — %s", exc)
         return
 
     hass.bus.async_fire(
         EVENT_ANNOUNCED,
         {"url": url, "satellite_id": None, "wake_word": None, "results": results},
     )
-    _LOGGER.debug("ctrlable_snapcast_tts: announced to %s — %s", target_ids, results)
+    _LOGGER.debug("ctrlable_announce: announced to %s — %s", target_ids, results)
 
 
 async def handle_chime(hass: HomeAssistant, call: ServiceCall) -> None:
@@ -229,7 +229,7 @@ async def handle_chime(hass: HomeAssistant, call: ServiceCall) -> None:
     satellite_id: str = call.data["satellite_id"]
     client = _get_client(hass, satellite_id)
     if client is None:
-        _LOGGER.error("ctrlable_snapcast_tts: integration not set up")
+        _LOGGER.error("ctrlable_announce: integration not set up")
         return
 
     try:
@@ -240,13 +240,13 @@ async def handle_chime(hass: HomeAssistant, call: ServiceCall) -> None:
             call.data.get("volume"),
         )
     except SatelliteNotMappedError:
-        _LOGGER.debug("ctrlable_snapcast_tts: chime for unmapped satellite %r", satellite_id)
+        _LOGGER.debug("ctrlable_announce: chime for unmapped satellite %r", satellite_id)
     except NoMatchingMappingError:
-        _LOGGER.debug("ctrlable_snapcast_tts: no chime mapping for %r", satellite_id)
+        _LOGGER.debug("ctrlable_announce: no chime mapping for %r", satellite_id)
     except CannotConnectError:
-        _LOGGER.warning("ctrlable_snapcast_tts: cannot reach add-on for chime")
+        _LOGGER.warning("ctrlable_announce: cannot reach add-on for chime")
     except Exception as exc:  # noqa: BLE001 - a missed chime must never break an exchange
-        _LOGGER.warning("ctrlable_snapcast_tts: chime failed — %s", exc)
+        _LOGGER.warning("ctrlable_announce: chime failed — %s", exc)
 
 
 async def handle_hold(hass: HomeAssistant, call: ServiceCall) -> None:
@@ -263,7 +263,7 @@ async def handle_hold(hass: HomeAssistant, call: ServiceCall) -> None:
     try:
         await client.hold(satellite_id, call.data.get("wake_word"))
     except Exception as exc:  # noqa: BLE001 - never let this break an exchange
-        _LOGGER.debug("ctrlable_snapcast_tts: hold failed — %s", exc)
+        _LOGGER.debug("ctrlable_announce: hold failed — %s", exc)
 
 
 async def handle_release(hass: HomeAssistant, call: ServiceCall) -> None:
@@ -281,7 +281,7 @@ async def handle_release(hass: HomeAssistant, call: ServiceCall) -> None:
     try:
         await client.release(satellite_id, call.data.get("wake_word"))
     except Exception as exc:  # noqa: BLE001 - never let this break an exchange
-        _LOGGER.debug("ctrlable_snapcast_tts: release failed — %s", exc)
+        _LOGGER.debug("ctrlable_announce: release failed — %s", exc)
 
 
 async def handle_stop(hass: HomeAssistant, call: ServiceCall) -> None:
@@ -305,11 +305,11 @@ async def handle_stop(hass: HomeAssistant, call: ServiceCall) -> None:
     try:
         stopped = await client.stop(satellite_id, call.data.get("wake_word"))
     except Exception as exc:  # noqa: BLE001 - never let this break an exchange
-        _LOGGER.debug("ctrlable_snapcast_tts: stop failed — %s", exc)
+        _LOGGER.debug("ctrlable_announce: stop failed — %s", exc)
         return
     if stopped:
         _LOGGER.debug(
-            "ctrlable_snapcast_tts: stopped announcement for %r on %s",
+            "ctrlable_announce: stopped announcement for %r on %s",
             satellite_id, stopped,
         )
 
@@ -318,7 +318,7 @@ async def handle_set_mapping(hass: HomeAssistant, call: ServiceCall) -> None:
     satellite_id: str = call.data["satellite_id"]
     client = _get_client(hass, satellite_id)
     if client is None:
-        _LOGGER.error("ctrlable_snapcast_tts: integration not set up")
+        _LOGGER.error("ctrlable_announce: integration not set up")
         return
 
     wake_word: str = call.data["wake_word"]
@@ -328,15 +328,15 @@ async def handle_set_mapping(hass: HomeAssistant, call: ServiceCall) -> None:
     try:
         await client.upsert_mapping(satellite_id, wake_word, target_ids, notes)
     except CannotConnectError:
-        _LOGGER.error("ctrlable_snapcast_tts: cannot reach add-on to save mapping")
+        _LOGGER.error("ctrlable_announce: cannot reach add-on to save mapping")
         return
     except InvalidAuthError:
-        _LOGGER.error("ctrlable_snapcast_tts: bearer token rejected by add-on")
+        _LOGGER.error("ctrlable_announce: bearer token rejected by add-on")
         return
     except Exception as exc:
-        _LOGGER.error("ctrlable_snapcast_tts: set_mapping failed — %s", exc)
+        _LOGGER.error("ctrlable_announce: set_mapping failed — %s", exc)
         return
 
     _LOGGER.info(
-        "ctrlable_snapcast_tts: mapping set — %r [%s] → %s", satellite_id, wake_word, target_ids
+        "ctrlable_announce: mapping set — %r [%s] → %s", satellite_id, wake_word, target_ids
     )

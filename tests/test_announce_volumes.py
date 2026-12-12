@@ -1,4 +1,4 @@
-"""ctrlable_snapcast_tts.announce with `volumes`: a level per room for one announcement.
+"""ctrlable_announce.announce (formerly ctrlable_snapcast_tts.announce) with `volumes`: a level per room for one announcement.
 
 Studio's announce takes a level per speaker. Before the announcement players,
 it set each one with volume_set first -- which on these players is the room's
@@ -22,7 +22,7 @@ import types
 
 import voluptuous as vol
 
-PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "ctrlable_snapcast_tts"
+PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "ctrlable_announce"
 fails = 0
 
 

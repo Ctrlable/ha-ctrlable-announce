@@ -1,4 +1,12 @@
-# Ctrlable Snapcast TTS Streamer
+# Ctrlable Announcements
+
+> Formerly **Ctrlable Snapcast TTS** (`ctrlable_snapcast_tts`). Since 0.2.0 the
+> integration is `ctrlable_announce`: it announces through the Ctrlable Hardware
+> Manager's announcement service on Snapcast rooms, the voice bus, Sonos
+> speakers and Squeezebox Radios. Adding it where the old integration is set up
+> takes that setup over with every entity id unchanged.
+
+## Ctrlable Snapcast TTS Streamer (history)
 
 Route Home Assistant Assist TTS responses to specific Snapcast clients — with low latency, per-room targeting, and zero firmware changes when routing changes.
 

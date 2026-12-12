@@ -1,0 +1,84 @@
+{
+ "_source": "286 PAV /config/.storage, 2026-12-11, Ctrlable Snapcast TTS 0.1.54",
+ "old_entry_id": "01M69JA5SYAMFQMH0QR9MRS41Z",
+ "old_title": "Ctrlable Snapcast TTS (http://172.16.0.191:8099)",
+ "old_data": {
+  "addon_url": "http://172.16.0.191:8099",
+  "satellites": ""
+ },
+ "entities": [
+  {
+   "entity_id": "sensor.snapcast_announcing",
+   "unique_id": "01M69JA5SYAMFQMH0QR9MRS41Z_announcing_any",
+   "platform": "ctrlable_snapcast_tts",
+   "area_id": null,
+   "name": null,
+   "icon": null,
+   "disabled_by": null,
+   "hidden_by": null,
+   "options": {
+    "conversation": {
+     "should_expose": false
+    }
+   },
+   "original_name": "Snapcast announcing"
+  },
+  {
+   "entity_id": "media_player.av_rack_announcements",
+   "unique_id": "announce_sonos-rincon-38420b89dd3a01400",
+   "platform": "ctrlable_snapcast_tts",
+   "area_id": "showroom_equitments",
+   "name": null,
+   "icon": null,
+   "disabled_by": null,
+   "hidden_by": null,
+   "options": {
+    "ctrlable_snapcast_tts": {
+     "area_placed": "av_rack"
+    },
+    "conversation": {
+     "should_expose": true
+    }
+   },
+   "original_name": "AV Rack announcements"
+  },
+  {
+   "entity_id": "media_player.sonos_arc_announcements",
+   "unique_id": "announce_sonos-rincon-38420bd4040401400",
+   "platform": "ctrlable_snapcast_tts",
+   "area_id": "showroom_equitments",
+   "name": null,
+   "icon": null,
+   "disabled_by": null,
+   "hidden_by": null,
+   "options": {
+    "ctrlable_snapcast_tts": {
+     "area_placed": "sonos_arc"
+    },
+    "conversation": {
+     "should_expose": true
+    }
+   },
+   "original_name": "Sonos ARC announcements"
+  },
+  {
+   "entity_id": "media_player.ron_office_announcements",
+   "unique_id": "announce_sonos-rincon-542a1b56c54c01400",
+   "platform": "ctrlable_snapcast_tts",
+   "area_id": "back_office",
+   "name": null,
+   "icon": null,
+   "disabled_by": null,
+   "hidden_by": null,
+   "options": {
+    "ctrlable_snapcast_tts": {
+     "area_placed": "ron_office"
+    },
+    "conversation": {
+     "should_expose": true
+    }
+   },
+   "original_name": "Ron Office announcements"
+  }
+ ]
+}

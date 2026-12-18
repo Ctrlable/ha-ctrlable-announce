@@ -205,6 +205,22 @@ wifi:
 network:
   enable_ipv6: true
 
+# --- Ctrlable: Bluetooth proxy for Ctrlable Pro, ONLY in USB Device mode. ---
+# In USB mode the ESP32 has nothing else to do, so its radio serves as a
+# Bluetooth proxy. In the Wi-Fi modes the radio carries the voice audio, and
+# BLE scanning shares it, so the stack stays off: apply_device_mode turns it
+# on (ble.enable) or off (ble.disable).
+esp32_ble:
+  id: ble_stack
+  enable_on_boot: false
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: true
+
+bluetooth_proxy:
+  active: true
+
 logger:
   level: INFO
   initial_level: INFO
@@ -736,6 +752,7 @@ script:
             - voice_assistant.stop:
             - micro_wake_word.stop:
             - switch.turn_off: rtp_service
+            - ble.enable:
             - switch.turn_off: play_answers_locally
             - lambda: |-
                 if (id(mode_index) == 3 && !id(respeaker).off_bus() && id(respeaker).xmos_present()) {
@@ -749,6 +766,7 @@ script:
                 id(voice_assistant_phase) = ${voice_assist_not_ready_phase_id};
             - script.execute: control_leds
           else:
+            - ble.disable:
             - if:
                 condition:
                   lambda: return id(mode_index) == 0;
